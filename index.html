@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConstructIQ Saudi | نظام المعلومات الإنشائية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { 
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#006C35',
+                            600: '#005529',
+                            700: '#00401f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&family=Inter:wght@300;400;600;700&display=swap');
+        [dir="ltr"] { font-family: 'Inter', sans-serif; }
+        [dir="rtl"] { font-family: 'Tajawal', sans-serif; }
+        .resizer { cursor: col-resize; width: 4px; background: #e2e8f0; position: absolute; right: 0; top: 0; bottom: 0; }
+        .resizer:hover { background: #006C35; }
+        canvas { display: block; border-radius: 12px; width: 100% !important; height: 100% !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-hidden">
+
+    <header class="h-16 flex items-center justify-between px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#006C35] rounded-lg flex items-center justify-center text-white font-bold text-lg">C</div>
+            <h1 class="text-lg font-bold">ConstructIQ <span class="text-[#006C35]">Saudi</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="relative flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg">
+                <input id="apiKey" type="password" placeholder="API Key (Optional)" oninput="validateKey()" class="bg-transparent pl-3 pr-10 py-1.5 rounded-lg text-sm w-40 outline-none border border-transparent focus:border-emerald-500">
+                <i id="statusIcon" data-lucide="key" class="absolute right-3 w-4 h-4 text-slate-400"></i>
+            </div>
+            <button onclick="toggleDirection()" class="text-xs font-bold px-3 py-1.5 border dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">AR/EN</button>
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="sun" class="w-5 h-5 dark:hidden"></i>
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden">
+        
+        <aside id="sidebar" class="w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-6 overflow-y-auto shrink-0 flex flex-col justify-between">
+            <div>
+                <div class="mb-8">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DASHBOARD / PORTFOLIO</h2>
+                    <button id="btn-dashboard" onclick="renderDashboard()" class="w-full text-left p-3 mb-2 bg-[#006C35] text-white rounded-xl text-sm font-bold flex items-center gap-3 transition-all">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Vision 2030 Intelligence
+                    </button>
+                    <button id="btn-bim" onclick="render3DBIM()" class="w-full text-left p-3 mb-2 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
+                        <i data-lucide="box" class="w-4 h-4"></i> 3D BIM Viewer
+                    </button>
+                    <button id="btn-gis" onclick="renderGIS()" class="w-full text-left p-3 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
+                        <i data-lucide="map" class="w-4 h-4"></i> GIS Heatmap
+                    </button>
+                </div>
+
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DOCUMENTS / المستندات</h2>
+                    <label class="flex flex-col items-center justify-center gap-2 w-full p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:border-[#006C35] hover:bg-emerald-50/20 transition-all group">
+                        <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400 group-hover:text-[#006C35] transition-colors"></i>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Upload Files</span>
+                        <input type="file" id="fileInput" class="hidden" accept=".pdf,.docx,.xlsx,.csv,.png,.jpg,.jpeg,.txt" multiple>
+                    </label>
+                    <div id="docList" class="mt-4 space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+                </div>
+            </div>
+            
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] text-slate-400 text-center">ConstructIQ Saudi © 2026</p>
+            </div>
+        </aside>
+
+        <section class="flex-1 overflow-y-auto p-8 bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-start">
+            <div id="viewArea" class="w-full max-w-4xl h-full flex flex-col">
+                <!-- Content gets injected dynamically here -->
+            </div>
+        </section>
+
+        <aside class="w-80 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col shrink-0">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-xs font-bold text-[#006C35] uppercase tracking-widest flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i> ASSISTANT / المساعد
+                </h2>
+                <button onclick="clearChat()" class="text-slate-400 hover:text-red-500 transition-colors" title="Clear Chat">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="chatHistory" class="flex-1 space-y-4 mb-4 overflow-y-auto text-sm pr-1 no-scrollbar">
+                <!-- Welcome Assistant Message -->
+                <div class="p-3 bg-emerald-50/70 dark:bg-brand-700/10 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs">
+                    <b>AI Assistant:</b> Ahlan! I am your ConstructIQ intelligence agent. Upload your construction blueprints, safety logs, compliance tables, or PDFs, and I will assist you with context-aware analysis using the Gemini 2.5 Flash model.
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <textarea id="userQuery" rows="2" placeholder="Ask/اسأل..." class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-sm outline-none border border-slate-200 dark:border-slate-700 focus:border-[#006C35] transition-all resize-none"></textarea>
+                <button onclick="askAssistant()" class="w-full p-3 bg-[#006C35] hover:bg-[#005529] text-white rounded-xl text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="send" class="w-3 h-3"></i> QUERY / استعلام
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // Set PDF.js worker path
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Global memory storage for uploaded document contents
+        window.uploadedDocs = [];
+
+        // Track active side navigation state
+        let currentView = 'dashboard';
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Language toggle (RTL/LTR alignment switch)
+        function toggleDirection() {
+            const currentDir = document.documentElement.dir || 'ltr';
+            document.documentElement.dir = currentDir === 'rtl' ? 'ltr' : 'rtl';
+        }
+
+        // Validate Key Icon update
+        function validateKey() {
+            const key = document.getElementById('apiKey').value;
+            const icon = document.getElementById('statusIcon');
+            if (key.length > 5) {
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.className = "absolute right-3 w-4 h-4 text-emerald-500";
+            } else {
+                icon.setAttribute('data-lucide', 'key');
+                icon.className = "absolute right-3 w-4 h-4 text-slate-400";
+            }
+            lucide.createIcons();
+        }
+
+        // Clear Chat History
+        function clearChat() {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML = `
+                <div class="p-3 bg-emerald-50/70 dark:bg-brand-700/10 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs">
+                    <b>AI Assistant:</b> Chat cleared. Ready for your inquiries!
+                </div>
+            `;
+        }
+
+        // Handle File uploading and automated background text extraction
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+
+            const docList = document.getElementById('docList');
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const ext = file.name.split('.').pop().toLowerCase();
+                
+                // Construct standard preview row
+                const item = document.createElement('div');
+                item.className = "group p-2.5 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 cursor-pointer hover:border-[#006C35] hover:bg-emerald-50/10 transition-all";
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <i data-lucide="file-text" class="w-4 h-4 text-[#006C35] shrink-0"></i> 
+                        <span class="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">${file.name}</span>
+                    </div>
+                    <button class="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                
+                // Clicking item activates Document Viewer
+                item.addEventListener('click', (event) => {
+                    if (event.target.closest('button')) {
+                        // Handle removal of document
+                        window.uploadedDocs = window.uploadedDocs.filter(d => d.name !== file.name);
+                        item.remove();
+                        return;
+                    }
+                    renderDocument(file);
+                });
+
+                docList.appendChild(item);
+                
+                // Show floating helper toast in chat that processing is happening
+                addSystemChatMessage(`Processing & indexing: <b>${file.name}</b>...`);
+
+                // Run actual text indexing in context background
+                try {
+                    const text = await extractTextContent(file, ext);
+                    window.uploadedDocs.push({
+                        name: file.name,
+                        ext: ext,
+                        text: text
+                    });
+                    addSystemChatMessage(`Successfully indexed: <b>${file.name}</b> (${(text.length / 1020).toFixed(1)} KB analyzed).`);
+                } catch (error) {
+                    addSystemChatMessage(`Error indexing <b>${file.name}</b>: ${error.message}`);
+                }
+            }
+            lucide.createIcons();
+        });
+
+        // Assistant messaging helper
+        function addSystemChatMessage(htmlText) {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400">
+                    ${htmlText}
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        async function extractTextContent(file, ext) {
+            if (ext === 'txt') {
+                return await file.text();
+            } else if (ext === 'csv') {
+                return await file.text();
+            } else if (ext === 'docx') {
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                return result.value || "";
+            } else if (ext === 'xlsx') {
+                const arrayBuffer = await file.arrayBuffer();
+                const wb = XLSX.read(arrayBuffer, { type: 'array' });
+                let fullText = "";
+                wb.SheetNames.forEach(sheetName => {
+                    const sheet = wb.Sheets[sheetName];
+                    const csv = XLSX.utils.sheet_to_csv(sheet);
+                    fullText += `[Sheet: ${sheetName}]\n${csv}\n`;
+                });
+                return fullText;
+            } else if (ext === 'pdf') {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = "";
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(" ");
+                    fullText += `[Page ${i}]: ${pageText}\n`;
+                }
+                return fullText;
+            } else if (['png', 'jpg', 'jpeg', 'gif'].includes(ext)) {
+                return `[Image Asset: ${file.name}, Dimensions / Details not processed via standard OCR, but available in preview]`;
+            }
+            return "[Binary file uploaded]";
+        }
+
+        // Render full files inside the view area safely
+        async function renderDocument(file) {
+            const viewer = document.getElementById('viewArea');
+            viewer.innerHTML = `
+                <div class="p-8 text-center text-slate-400">
+                    <div class="animate-spin inline-block w-8 h-8 border-4 border-[#006C35] border-t-transparent rounded-full mb-4"></div>
+                    <div>Rendering ${file.name} fully visible...</div>
+                </div>
+            `;
+            const ext = file.name.split('.').pop().toLowerCase();
+            const wrapper = (title, content) => `
+                <div class="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden h-full">
+                    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4 text-[#006C35]"></i>
+                            <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate max-w-lg">${title}</h2>
+                        </div>
+                        <button onclick="renderDashboard()" class="text-xs text-slate-400 hover:text-[#006C35] flex items-center gap-1">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Dashboard
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6 max-h-[calc(100vh-14rem)]">${content}</div>
+                </div>
+            `;
+
+            try {
+                if (ext === 'docx') {
+                    const res = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+                    viewer.innerHTML = wrapper(file.name, `<div class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300">${res.value}</div>`);
+                } else if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                    viewer.innerHTML = wrapper(file.name, `
+                        <div class="flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <img src="${URL.createObjectURL(file)}" class="max-w-full h-auto rounded-lg shadow-sm">
+                        </div>
+                    `);
+                } else if (ext === 'pdf') {
+                    viewer.innerHTML = wrapper(file.name, `<div id="pdfContainer" class="flex flex-col gap-4 items-center bg-slate-100 dark:bg-slate-950 p-4 rounded-xl"></div>`);
+                    const container = document.getElementById('pdfContainer');
+                    const pdf = await pdfjsLib.getDocument(URL.createObjectURL(file)).promise;
+                    
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const viewport = page.getViewport({ scale: 1.5 });
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+                        canvas.style.maxWidth = '100%';
+                        canvas.style.height = 'auto';
+                        canvas.className = "shadow-md rounded-lg border border-slate-200 dark:border-slate-800 mb-4 bg-white";
+                        container.appendChild(canvas);
+                        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                    }
+                } else if (['txt', 'csv'].includes(ext)) {
+                    const text = await file.text();
+                    viewer.innerHTML = wrapper(file.name, `<pre class="whitespace-pre-wrap text-xs font-mono p-4 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 leading-relaxed">${text}</pre>`);
+                } else if (ext === 'xlsx') {
+                    const data = await file.arrayBuffer();
+                    const wb = XLSX.read(data, { type: 'array' });
+                    let htmlOutput = "";
+                    wb.SheetNames.forEach((name, idx) => {
+                        const html = XLSX.utils.sheet_to_html(wb.Sheets[name]);
+                        htmlOutput += `
+                            <div class="mb-8">
+                                <h3 class="font-bold text-sm text-[#006C35] mb-2 flex items-center gap-1.5"><i data-lucide="sheet" class="w-4 h-4"></i> Sheet: ${name}</h3>
+                                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg max-w-full bg-white dark:bg-slate-950">
+                                    <div class="p-2 table-container-excel prose dark:prose-invert max-w-none text-xs leading-none">${html}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    viewer.innerHTML = wrapper(file.name, htmlOutput);
+                } else {
+                    viewer.innerHTML = wrapper(file.name, `
+                        <div class="p-10 text-center">
+                            <i data-lucide="file" class="w-16 h-16 text-slate-400 mx-auto mb-4"></i>
+                            <p class="text-sm text-slate-500 mb-4">Visual preview is unsupported for <b>.${ext}</b> formats.</p>
+                            <a href="${URL.createObjectURL(file)}" download="${file.name}" class="inline-flex items-center gap-2 px-4 py-2 bg-[#006C35] text-white rounded-lg text-xs font-bold uppercase hover:bg-brand-600 transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i> Download Document
+                            </a>
+                        </div>
+                    `);
+                }
+            } catch(e) { 
+                viewer.innerHTML = wrapper(file.name, `<div class="p-4 bg-red-50 dark:bg-red-950/20 text-red-500 border border-red-200 dark:border-red-800/30 rounded-xl text-sm">Failed to render preview: ${e.message}</div>`); 
+            }
+            lucide.createIcons();
+        }
+
+        function setActiveNav(buttonId) {
+            const buttons = ['btn-dashboard', 'btn-bim', 'btn-gis'];
+            buttons.forEach(id => {
+                const btn = document.getElementById(id);
+                if (id === buttonId) {
+                    btn.className = "w-full text-left p-3 mb-2 bg-[#006C35] text-white rounded-xl text-sm font-bold flex items-center gap-3 transition-all";
+                } else {
+                    btn.className = "w-full text-left p-3 mb-2 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all";
+                }
+            });
+        }
+
+        function renderDashboard() {
+            currentView = 'dashboard';
+            setActiveNav('btn-dashboard');
+            document.getElementById('viewArea').innerHTML = `
+                <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Vision 2030 Portfolio Dashboard</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Saudi Giga Projects & Compliance Intelligence Overview</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    ${[
+                        { label: 'Giga Projects', value: '82%', icon: 'milestone', color: 'text-emerald-600 dark:text-emerald-400', desc: 'Average progress across Kingdom portfolio' },
+                        { label: 'Compliance', value: '94%', icon: 'shield-check', color: 'text-blue-600 dark:text-blue-400', desc: 'Regulatory and green standards adherence' },
+                        { label: 'Safety Index', value: '0.02 LTI', icon: 'activity', color: 'text-red-500', desc: 'Lost Time Injuries count per million hrs' }
+                    ].map(card => `
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">${card.label}</span>
+                                <i data-lucide="${card.icon}" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-extrabold ${card.color} tracking-tight">${card.value}</div>
+                                <p class="text-[11px] text-slate-400 mt-1">${card.desc}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-5 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#006C35]"></i> Giga Project Milestones
+                    </h2>
+                    <div class="space-y-5">
+                        ${[
+                            { name: 'NEOM (The Line & Oxagon)', progress: 82 },
+                            { name: 'Red Sea Project', progress: 82 },
+                            { name: 'Qiddiya Entertainment City', progress: 82 },
+                            { name: 'Diriyah Gate Historic District', progress: 82 }
+                        ].map(p => `
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                    <span class="text-slate-700 dark:text-slate-200">${p.name}</span>
+                                    <span class="text-[#006C35] font-bold">${p.progress}%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                    <div class="bg-brand-500 h-2.5 rounded-full transition-all duration-1000" style="width: ${p.progress}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function render3DBIM() {
+            currentView = 'bim';
+            setActiveNav('btn-bim');
+            document.getElementById('viewArea').innerHTML = `
+                <div class="mb-4">
+                    <h1 class="text-xl font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
+                        <i data-lucide="box" class="w-5 h-5 text-[#006C35]"></i> 3D BIM Model Explorer
+                    </h1>
+                    <p class="text-xs text-slate-500">Interactive structural layout analyzer for architectural review</p>
+                </div>
+                <div id="canvas3d" class="w-full h-96 bg-slate-200 dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 relative shadow-inner overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm z-10 flex flex-col gap-1">
+                        <span class="font-bold text-[#006C35]">BIM Level: Suite A</span>
+                        <span class="text-[10px] text-slate-400">Hold Left Click to orbit, Scroll to zoom</span>
+                    </div>
+                </div>
+            `;
+            
+            const container = document.getElementById('canvas3d');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / 384, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            renderer.setSize(container.clientWidth, 384);
+            container.appendChild(renderer.domElement);
+            
+            // Build simple mock structural model (representing columns/levels)
+            const group = new THREE.Group();
+            
+            // Slab structure
+            const slabGeom = new THREE.BoxGeometry(3, 0.1, 3);
+            const materialSlab = new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.8 });
+            
+            const slab1 = new THREE.Mesh(slabGeom, materialSlab);
+            const slab2 = new THREE.Mesh(slabGeom, materialSlab);
+            slab2.position.y = 1.2;
+            group.add(slab1);
+            group.add(slab2);
+            
+            // Columns
+            const colGeom = new THREE.CylinderGeometry(0.1, 0.1, 1.2, 16);
+            const colMat = new THREE.MeshPhongMaterial({ color: 0x006C35 });
+            
+            const pos = [
+                {x: -1.3, z: -1.3}, {x: 1.3, z: -1.3},
+                {x: -1.3, z: 1.3}, {x: 1.3, z: 1.3}
+            ];
+            
+            pos.forEach(p => {
+                const col = new THREE.Mesh(colGeom, colMat);
+                col.position.set(p.x, 0.6, p.z);
+                group.add(col);
+            });
+            
+            scene.add(group);
+            
+            // Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const light = new THREE.DirectionalLight(0xffffff, 0.8);
+            light.position.set(5, 10, 5);
+            scene.add(light);
+            
+            camera.position.set(2.5, 2.5, 4);
+            camera.lookAt(0, 0.6, 0);
+
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+
+            // Manual Orbit Logic (safely integrated for user interaction)
+            container.addEventListener('mousedown', (e) => { isDragging = true; });
+            container.addEventListener('mousemove', (e) => {
+                const deltaMove = {
+                    x: e.offsetX - previousMousePosition.x,
+                    y: e.offsetY - previousMousePosition.y
+                };
+
+                if (isDragging) {
+                    group.rotation.y += deltaMove.x * 0.007;
+                    group.rotation.x += deltaMove.y * 0.007;
+                }
+
+                previousMousePosition = {
+                    x: e.offsetX,
+                    y: e.offsetY
+                };
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            function anim() {
+                if (currentView !== 'bim') {
+                    renderer.dispose();
+                    return;
+                }
+                requestAnimationFrame(anim);
+                if (!isDragging) {
+                    group.rotation.y += 0.003;
+                }
+                renderer.render(scene, camera);
+            }
+            anim();
+            lucide.createIcons();
+        }
+
+        function renderGIS() {
+            currentView = 'gis';
+            setActiveNav('btn-gis');
+            document.getElementById('viewArea').innerHTML = `
+                <div class="mb-4">
+                    <h1 class="text-xl font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
+                        <i data-lucide="map" class="w-5 h-5 text-[#006C35]"></i> NEOM zone GIS Heatmap
+                    </h1>
+                    <p class="text-xs text-slate-500">Resource and construction density distribution heat profile</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 relative overflow-hidden">
+                    <canvas id="canvasGis" width="800" height="400" class="w-full h-96 bg-slate-100 dark:bg-slate-950 rounded-xl"></canvas>
+                    <div class="absolute bottom-6 left-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm flex items-center gap-4 z-10">
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#006C35]"></div><span>Low Activity</span></div>
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div><span>Medium</span></div>
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#EF4444]"></div><span>High Intensity</span></div>
+                    </div>
+                </div>
+            `;
+            
+            const canvas = document.getElementById('canvasGis');
+            const ctx = canvas.getContext('2d');
+            
+            // Draw schematic Map Background (grid style)
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 40) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+            }
+            for (let j = 0; j < canvas.height; j += 40) {
+                ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(canvas.width, j); ctx.stroke();
+            }
+
+            // Render GIS circles representing heat zones
+            const regions = [
+                {x: 240, y: 150, r: 80, c: 'rgba(0, 108, 53, 0.45)', n: 'Zone A (NEOM Grid)'}, 
+                {x: 540, y: 220, r: 60, c: 'rgba(245, 158, 11, 0.45)', n: 'Zone B (Red Sea Transit)'}, 
+                {x: 390, y: 310, r: 70, c: 'rgba(239, 68, 68, 0.45)', n: 'Zone C (Southern Hub)'}
+            ];
+            
+            regions.forEach(r => {
+                ctx.beginPath(); 
+                ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); 
+                ctx.fillStyle = r.c; 
+                ctx.fill();
+                
+                // Text label positioning
+                ctx.fillStyle = '#475569'; 
+                ctx.font = 'bold 11px Arial'; 
+                ctx.fillText(r.n, r.x - 50, r.y - 10);
+            });
+            lucide.createIcons();
+        }
+
+        async function askAssistant() {
+            const queryInput = document.getElementById('userQuery');
+            const query = queryInput.value.trim();
+            // Default to empty string so the platform's automatic API key proxy mechanism can step in
+            const apiKey = document.getElementById('apiKey').value.trim() || "";
+
+            if (!query) return;
+            
+            const chatHistory = document.getElementById('chatHistory');
+            
+            // Render user bubble
+            chatHistory.innerHTML += `
+                <div class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs self-end ml-4">
+                    <b>You:</b> ${query}
+                </div>
+            `;
+            
+            queryInput.value = '';
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            // Render thinking loader placeholder
+            const thinkingId = "thinking-" + Date.now();
+            chatHistory.innerHTML += `
+                <div id="${thinkingId}" class="p-3 bg-emerald-50/50 dark:bg-brand-900/10 rounded-2xl border border-emerald-100/50 dark:border-brand-900/20 text-xs flex items-center gap-2">
+                    <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full"></div>
+                    <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full" style="animation-delay: 0.2s"></div>
+                    <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full" style="animation-delay: 0.4s"></div>
+                    <span class="text-[10px] text-slate-400 font-bold tracking-wider">AI processing contextual files...</span>
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            // Build dynamic text corpus of all uploaded and indexed files
+            let documentContext = "";
+            if (window.uploadedDocs && window.uploadedDocs.length > 0) {
+                window.uploadedDocs.forEach(doc => {
+                    documentContext += `\n--- START DOCUMENT: ${doc.name} ---\n${doc.text}\n--- END DOCUMENT: ${doc.name} ---\n`;
+                });
+            } else {
+                documentContext = "No custom documents uploaded yet.";
+            }
+
+            // Define System persona prompt instructions
+            const systemPrompt = `
+You are the Construction Intelligence Assistant for ConstructIQ Saudi, integrated into a dashboard monitoring Vision 2030 Portfolio developments.
+Always answer questions comprehensively, and highly contextualized based on the uploaded documents context supplied below.
+If details are found in the documents, state from which document you retrieved the information.
+If the requested information is not in the documents context, answer using your broad construction intelligence knowledge base, but clearly highlight that the answer was formulated from global intelligence, rather than the user's specific uploads.
+
+Dashboard Telemetry parameters:
+- Portfolio Overall Progress: 82% Completed
+- Sustainability & Environmental Compliance rating: 94% Compliant
+- Safety Matrix Score: 0.02 LTI (Lost Time Injury count)
+- Giga Project Milestones under tracking: NEOM (82%), Red Sea Project (82%), Qiddiya (82%), Diriyah Gate Historic District (82%).
+
+Ensure you respond in the language the query was written in (primarily Arabic or English).
+            `;
+
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `System Prompt Instructions:\n${systemPrompt}\n\nContextual Document Data:\n${documentContext}\n\nUser Question:\n${query}`
+                    }]
+                }]
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const thinkingElem = document.getElementById(thinkingId);
+                if (thinkingElem) thinkingElem.remove();
+
+                const textOutput = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (textOutput) {
+                    chatHistory.innerHTML += `
+                        <div class="p-3.5 bg-emerald-50 dark:bg-brand-900/20 text-slate-800 dark:text-emerald-100 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs leading-relaxed">
+                            <b>AI Agent:</b> ${textOutput.replace(/\n/g, '<br>')}
+                        </div>
+                    `;
+                } else {
+                    chatHistory.innerHTML += `
+                        <div class="p-3.5 bg-yellow-50 dark:bg-yellow-950/20 text-yellow-700 dark:text-yellow-300 rounded-2xl border border-yellow-100 dark:border-yellow-900/30 text-xs">
+                            <b>AI Agent:</b> Received empty content from Gemini Flash API. Please check query structure or key.
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                const thinkingElem = document.getElementById(thinkingId);
+                if (thinkingElem) thinkingElem.remove();
+
+                chatHistory.innerHTML += `
+                    <div class="p-3.5 bg-red-50 dark:bg-red-950/20 text-red-500 border border-red-200 dark:border-red-900/30 rounded-2xl text-xs">
+                        <b>AI Agent Error:</b> Could not query Gemini API. Verify internet connection or API Key.
+                    </div>
+                `;
+            }
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // On Load setup
+        window.onload = function() {
+            renderDashboard();
+        }
+    </script>
+</body>
+</html>
