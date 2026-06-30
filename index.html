@@ -46,7 +46,7 @@
     <header class="h-16 flex items-center justify-between px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 z-10">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 bg-[#006C35] rounded-lg flex items-center justify-center text-white font-bold text-lg">C</div>
-            <h1 class="text-lg font-bold">ConstructIQ <span class="text-[#006C35]">Saudi</span></h1>
+            <h1 id="header-title" class="text-lg font-bold">ConstructIQ <span class="text-[#006C35]">Saudi</span></h1>
         </div>
         <div class="flex items-center gap-4">
             <div class="relative flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg">
@@ -55,7 +55,7 @@
             </div>
             <button onclick="toggleDirection()" class="text-xs font-bold px-3 py-1.5 border dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">AR/EN</button>
             <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i data-lucide="sun" class="w-5 h-5 dark:hidden"></i>
+                <i data-lucide="sun" class="w-5 h-5 dark-hidden"></i>
                 <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
             </button>
         </div>
@@ -66,7 +66,7 @@
         <aside id="sidebar" class="w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-6 overflow-y-auto shrink-0 flex flex-col justify-between">
             <div>
                 <div class="mb-8">
-                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DASHBOARD / PORTFOLIO</h2>
+                    <h2 id="sb-title-1" class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DASHBOARD / PORTFOLIO</h2>
                     <button id="btn-dashboard" onclick="renderDashboard()" class="w-full text-left p-3 mb-2 bg-[#006C35] text-white rounded-xl text-sm font-bold flex items-center gap-3 transition-all">
                         <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Vision 2030 Intelligence
                     </button>
@@ -79,10 +79,10 @@
                 </div>
 
                 <div>
-                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DOCUMENTS / المستندات</h2>
+                    <h2 id="sb-title-2" class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">DOCUMENTS / المستندات</h2>
                     <label class="flex flex-col items-center justify-center gap-2 w-full p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:border-[#006C35] hover:bg-emerald-50/20 transition-all group">
                         <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400 group-hover:text-[#006C35] transition-colors"></i>
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Upload Files</span>
+                        <span id="upload-label-text" class="text-xs font-bold text-slate-500 dark:text-slate-400">Upload Files</span>
                         <input type="file" id="fileInput" class="hidden" accept=".pdf,.docx,.xlsx,.csv,.png,.jpg,.jpeg,.txt" multiple>
                     </label>
                     <div id="docList" class="mt-4 space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
@@ -102,7 +102,7 @@
 
         <aside class="w-80 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col shrink-0">
             <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">
-                <h2 class="text-xs font-bold text-[#006C35] uppercase tracking-widest flex items-center gap-2">
+                <h2 id="assistant-title" class="text-xs font-bold text-[#006C35] uppercase tracking-widest flex items-center gap-2">
                     <i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i> ASSISTANT / المساعد
                 </h2>
                 <button onclick="clearChat()" class="text-slate-400 hover:text-red-500 transition-colors" title="Clear Chat">
@@ -111,14 +111,14 @@
             </div>
             <div id="chatHistory" class="flex-1 space-y-4 mb-4 overflow-y-auto text-sm pr-1 no-scrollbar">
                 <!-- Welcome Assistant Message -->
-                <div class="p-3 bg-emerald-50/70 dark:bg-brand-700/10 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs">
-                    <b>AI Assistant:</b> Ahlan! I am your ConstructIQ intelligence agent. Upload your construction blueprints, safety logs, compliance tables, or PDFs, and I will assist you with context-aware analysis using the Gemini 2.5 Flash model.
+                <div id="welcome-chat-box" class="p-3 bg-emerald-50/70 dark:bg-brand-700/10 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs">
+                    <b id="welcome-chat-sender">AI Assistant:</b> <span id="welcome-chat-text">Ahlan! I am your ConstructIQ intelligence agent. Upload your construction blueprints, safety logs, compliance tables, or PDFs, and I will assist you with context-aware analysis using the Gemini 2.5 Flash model.</span>
                 </div>
             </div>
             <div class="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <textarea id="userQuery" rows="2" placeholder="Ask/اسأل..." class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-sm outline-none border border-slate-200 dark:border-slate-700 focus:border-[#006C35] transition-all resize-none"></textarea>
                 <button onclick="askAssistant()" class="w-full p-3 bg-[#006C35] hover:bg-[#005529] text-white rounded-xl text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 shadow-sm">
-                    <i data-lucide="send" class="w-3 h-3"></i> QUERY / استعلام
+                    <i data-lucide="send" class="w-3 h-3"></i> <span id="btn-query-text">QUERY / استعلام</span>
                 </button>
             </div>
         </aside>
@@ -127,6 +127,106 @@
     <script>
         // Set PDF.js worker path
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Translation Dictionary
+        const translations = {
+            en: {
+                brand_title: 'ConstructIQ <span class="text-[#006C35]">Saudi</span>',
+                sb_title_1: 'DASHBOARD / PORTFOLIO',
+                sb_title_2: 'DOCUMENTS / المستندات',
+                btn_vision: 'Vision 2030 Intelligence',
+                btn_bim: '3D BIM Viewer',
+                btn_gis: 'GIS Heatmap',
+                upload_label_text: 'Upload Files',
+                assistant_title: 'ASSISTANT / المساعد',
+                welcome_chat_sender: 'AI Assistant: ',
+                welcome_chat_text: 'Ahlan! I am your ConstructIQ intelligence agent. Upload your construction blueprints, safety logs, compliance tables, or PDFs, and I will assist you with context-aware analysis using the Gemini 2.5 Flash model.',
+                welcome_back: 'Chat cleared. Ready for your inquiries!',
+                placeholder_ask: 'Ask/اسأل...',
+                btn_query_text: 'QUERY / استعلام',
+                // Dashboard translation
+                dash_title: 'Vision 2030 Portfolio Dashboard',
+                dash_subtitle: 'Saudi Giga Projects & Compliance Intelligence Overview',
+                giga_projects: 'Giga Projects',
+                giga_desc: 'Average progress across Kingdom portfolio',
+                compliance: 'Compliance',
+                compliance_desc: 'Regulatory and green standards adherence',
+                safety_index: 'Safety Index',
+                safety_desc: 'Lost Time Injuries count per million hrs',
+                milestones_title: 'Giga Project Milestones',
+                neom: 'NEOM (The Line & Oxagon)',
+                redsea: 'Red Sea Project',
+                qiddiya: 'Qiddiya Entertainment City',
+                diriyah: 'Diriyah Gate Historic District',
+                // BIM translation
+                bim_title: '3D BIM Model Explorer',
+                bim_subtitle: 'Interactive structural layout analyzer for architectural review',
+                bim_level: 'BIM Level: Suite A',
+                bim_instructions: 'Hold Left Click to orbit, Scroll to zoom',
+                // GIS translation
+                gis_title: 'NEOM zone GIS Heatmap',
+                gis_subtitle: 'Resource and construction density distribution heat profile',
+                low_activity: 'Low Activity',
+                medium: 'Medium',
+                high_intensity: 'High Intensity',
+                zone_a: 'Zone A (NEOM Grid)',
+                zone_b: 'Zone B (Red Sea Transit)',
+                zone_c: 'Zone C (Southern Hub)',
+                back_dash: 'Back to Dashboard'
+            },
+            ar: {
+                brand_title: 'كونستراكت آي كيو <span class="text-[#006C35]">السعودية</span>',
+                sb_title_1: 'لوحة التحكم / المحفظة',
+                sb_title_2: 'المستندات / DOCUMENTS',
+                btn_vision: 'ذكاء رؤية 2030',
+                btn_bim: 'مستعرض مخططات 3D BIM',
+                btn_gis: 'خريطة نظم المعلومات (GIS)',
+                upload_label_text: 'تحميل الملفات',
+                assistant_title: 'المساعد الذكي',
+                welcome_chat_sender: 'المساعد الذكي: ',
+                welcome_chat_text: 'أهلاً بك! أنا وكيلك الذكي في منصة ConstructIQ. قم بتحميل المخططات الهندسية، سجلات السلامة، أو ملفات الـ PDF، وسأقوم بمساعدتك في تحليلها بدقة باستخدام نموذج Gemini 2.5 Flash المتطور.',
+                welcome_back: 'تم مسح المحادثة. جاهز للإجابة على استفساراتك الموقرة!',
+                placeholder_ask: 'اسأل عن مستنداتك هنا...',
+                btn_query_text: 'إرسال الاستفسار',
+                // Dashboard translation
+                dash_title: 'لوحة تحكم محفظة رؤية 2030',
+                dash_subtitle: 'نظرة عامة على مشاريع السعودية العملاقة وذكاء الامتثال والالتزام',
+                giga_projects: 'المشاريع العملاقة',
+                giga_desc: 'متوسط التقدم الإنشائي الإجمالي لمشاريع المملكة',
+                compliance: 'معدل الامتثال',
+                compliance_desc: 'الالتزام التام بالمعايير التنظيمية والبيئية الخضراء',
+                safety_index: 'مؤشر السلامة',
+                safety_desc: 'معدل إصابات الوقت الضائع لكل مليون ساعة عمل',
+                milestones_title: 'أهم معالم ومراحل المشاريع الكبرى',
+                neom: 'نيوم (ذا لاين وأوكساجون)',
+                redsea: 'مشروع البحر الأحمر السياحي',
+                qiddiya: 'مدينة القدية الترفيهية',
+                diriyah: 'منطقة بوابة الدرعية التاريخية',
+                // BIM translation
+                bim_title: 'مستكشف نماذج الـ BIM ثلاثية الأبعاد',
+                bim_subtitle: 'تحليل تفاعلي للهيكل الإنشائي للمراجعة المعمارية والميدانية',
+                bim_level: 'مستوى الـ BIM: الجناح أ',
+                bim_instructions: 'اضغط بزر الفأرة الأيسر للتدوير، وعجلة الفأرة للتكبير والتقريب',
+                // GIS translation
+                gis_title: 'مؤشر الكثافة الجغرافية لمنطقة نيوم (GIS)',
+                gis_subtitle: 'توزيع كثافة الموارد والمعدات وسير العمل الإنشائي الفعلي للمواقع',
+                low_activity: 'نشاط منخفض',
+                medium: 'نشاط متوسط',
+                high_intensity: 'نشاط مكثف',
+                zone_a: 'المنطقة أ (شبكة نيوم)',
+                zone_b: 'المنطقة ب (النقل بالبحر الأحمر)',
+                zone_c: 'المنطقة ج (المركز الجنوبي)',
+                back_dash: 'العودة للوحة التحكم'
+            }
+        };
+
+        // Active language status
+        window.currentLang = 'en';
+
+        // Translation getter helper
+        function t(key) {
+            return translations[window.currentLang][key] || key;
+        }
 
         // Global memory storage for uploaded document contents
         window.uploadedDocs = [];
@@ -142,10 +242,42 @@
             document.documentElement.classList.toggle('dark');
         }
 
-        // Language toggle (RTL/LTR alignment switch)
+        // Language toggle (RTL/LTR alignment and translation switch)
         function toggleDirection() {
-            const currentDir = document.documentElement.dir || 'ltr';
-            document.documentElement.dir = currentDir === 'rtl' ? 'ltr' : 'rtl';
+            window.currentLang = window.currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = window.currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Translate static layout DOM elements
+            document.getElementById('header-title').innerHTML = t('brand_title');
+            document.getElementById('sb-title-1').innerText = t('sb_title_1');
+            document.getElementById('sb-title-2').innerText = t('sb_title_2');
+            document.getElementById('upload-label-text').innerText = t('upload_label_text');
+            document.getElementById('assistant-title').innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i> ` + t('assistant_title');
+            document.getElementById('userQuery').placeholder = t('placeholder_ask');
+            document.getElementById('btn-query-text').innerText = t('btn_query_text');
+
+            // Translate welcome bubble if it hasn't been cleared or dynamically modified
+            const welcomeText = document.getElementById('welcome-chat-text');
+            const welcomeSender = document.getElementById('welcome-chat-sender');
+            if (welcomeText && welcomeSender) {
+                welcomeSender.innerText = t('welcome_chat_sender');
+                welcomeText.innerText = t('welcome_chat_text');
+            }
+
+            // Translate main buttons text
+            document.getElementById('btn-dashboard').innerHTML = `<i data-lucide="layout-dashboard" class="w-4 h-4"></i> ` + t('btn_vision');
+            document.getElementById('btn-bim').innerHTML = `<i data-lucide="box" class="w-4 h-4"></i> ` + t('btn_bim');
+            document.getElementById('btn-gis').innerHTML = `<i data-lucide="map" class="w-4 h-4"></i> ` + t('btn_gis');
+
+            // Re-render current active view to load updated translation vocabulary
+            if (currentView === 'dashboard') {
+                renderDashboard();
+            } else if (currentView === 'bim') {
+                render3DBIM();
+            } else if (currentView === 'gis') {
+                renderGIS();
+            }
+            lucide.createIcons();
         }
 
         // Validate Key Icon update
@@ -167,7 +299,7 @@
             const chatHistory = document.getElementById('chatHistory');
             chatHistory.innerHTML = `
                 <div class="p-3 bg-emerald-50/70 dark:bg-brand-700/10 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs">
-                    <b>AI Assistant:</b> Chat cleared. Ready for your inquiries!
+                    <b>${t('welcome_chat_sender')}</b> ${t('welcome_back')}
                 </div>
             `;
         }
@@ -210,7 +342,7 @@
                 docList.appendChild(item);
                 
                 // Show floating helper toast in chat that processing is happening
-                addSystemChatMessage(`Processing & indexing: <b>${file.name}</b>...`);
+                addSystemChatMessage(window.currentLang === 'ar' ? `جاري معالجة وفهرسة: <b>${file.name}</b>...` : `Processing & indexing: <b>${file.name}</b>...`);
 
                 // Run actual text indexing in context background
                 try {
@@ -220,9 +352,12 @@
                         ext: ext,
                         text: text
                     });
-                    addSystemChatMessage(`Successfully indexed: <b>${file.name}</b> (${(text.length / 1020).toFixed(1)} KB analyzed).`);
+                    const processedMsg = window.currentLang === 'ar' 
+                        ? `تمت الفهرسة بنجاح: <b>${file.name}</b> (تم تحليل ${(text.length / 1024).toFixed(1)} ك.ب).`
+                        : `Successfully indexed: <b>${file.name}</b> (${(text.length / 1024).toFixed(1)} KB analyzed).`;
+                    addSystemChatMessage(processedMsg);
                 } catch (error) {
-                    addSystemChatMessage(`Error indexing <b>${file.name}</b>: ${error.message}`);
+                    addSystemChatMessage(window.currentLang === 'ar' ? `خطأ أثناء فهرسة <b>${file.name}</b>: ${error.message}` : `Error indexing <b>${file.name}</b>: ${error.message}`);
                 }
             }
             lucide.createIcons();
@@ -278,10 +413,11 @@
         // Render full files inside the view area safely
         async function renderDocument(file) {
             const viewer = document.getElementById('viewArea');
+            const loadingMsg = window.currentLang === 'ar' ? `جاري تحميل وعرض ${file.name} بالكامل...` : `Rendering ${file.name} fully visible...`;
             viewer.innerHTML = `
                 <div class="p-8 text-center text-slate-400">
                     <div class="animate-spin inline-block w-8 h-8 border-4 border-[#006C35] border-t-transparent rounded-full mb-4"></div>
-                    <div>Rendering ${file.name} fully visible...</div>
+                    <div>${loadingMsg}</div>
                 </div>
             `;
             const ext = file.name.split('.').pop().toLowerCase();
@@ -293,7 +429,7 @@
                             <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate max-w-lg">${title}</h2>
                         </div>
                         <button onclick="renderDashboard()" class="text-xs text-slate-400 hover:text-[#006C35] flex items-center gap-1">
-                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Dashboard
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> ${t('back_dash')}
                         </button>
                     </div>
                     <div class="flex-1 overflow-y-auto p-6 max-h-[calc(100vh-14rem)]">${content}</div>
@@ -382,16 +518,16 @@
             document.getElementById('viewArea').innerHTML = `
                 <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Vision 2030 Portfolio Dashboard</h1>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Saudi Giga Projects & Compliance Intelligence Overview</p>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">${t('dash_title')}</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t('dash_subtitle')}</p>
                     </div>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     ${[
-                        { label: 'Giga Projects', value: '82%', icon: 'milestone', color: 'text-emerald-600 dark:text-emerald-400', desc: 'Average progress across Kingdom portfolio' },
-                        { label: 'Compliance', value: '94%', icon: 'shield-check', color: 'text-blue-600 dark:text-blue-400', desc: 'Regulatory and green standards adherence' },
-                        { label: 'Safety Index', value: '0.02 LTI', icon: 'activity', color: 'text-red-500', desc: 'Lost Time Injuries count per million hrs' }
+                        { label: t('giga_projects'), value: '82%', icon: 'milestone', color: 'text-emerald-600 dark:text-emerald-400', desc: t('giga_desc') },
+                        { label: t('compliance'), value: '94%', icon: 'shield-check', color: 'text-blue-600 dark:text-blue-400', desc: t('compliance_desc') },
+                        { label: t('safety_index'), value: '0.02 LTI', icon: 'activity', color: 'text-red-500', desc: t('safety_desc') }
                     ].map(card => `
                         <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                             <div class="flex items-center justify-between mb-2">
@@ -408,14 +544,14 @@
 
                 <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-5 flex items-center gap-2">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#006C35]"></i> Giga Project Milestones
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#006C35]"></i> ${t('milestones_title')}
                     </h2>
                     <div class="space-y-5">
                         ${[
-                            { name: 'NEOM (The Line & Oxagon)', progress: 82 },
-                            { name: 'Red Sea Project', progress: 82 },
-                            { name: 'Qiddiya Entertainment City', progress: 82 },
-                            { name: 'Diriyah Gate Historic District', progress: 82 }
+                            { name: t('neom'), progress: 82 },
+                            { name: t('redsea'), progress: 82 },
+                            { name: t('qiddiya'), progress: 82 },
+                            { name: t('diriyah'), progress: 82 }
                         ].map(p => `
                             <div>
                                 <div class="flex justify-between text-xs font-semibold mb-1.5">
@@ -439,14 +575,14 @@
             document.getElementById('viewArea').innerHTML = `
                 <div class="mb-4">
                     <h1 class="text-xl font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
-                        <i data-lucide="box" class="w-5 h-5 text-[#006C35]"></i> 3D BIM Model Explorer
+                        <i data-lucide="box" class="w-5 h-5 text-[#006C35]"></i> ${t('bim_title')}
                     </h1>
-                    <p class="text-xs text-slate-500">Interactive structural layout analyzer for architectural review</p>
+                    <p class="text-xs text-slate-500">${t('bim_subtitle')}</p>
                 </div>
                 <div id="canvas3d" class="w-full h-96 bg-slate-200 dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 relative shadow-inner overflow-hidden">
-                    <div class="absolute top-4 left-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm z-10 flex flex-col gap-1">
-                        <span class="font-bold text-[#006C35]">BIM Level: Suite A</span>
-                        <span class="text-[10px] text-slate-400">Hold Left Click to orbit, Scroll to zoom</span>
+                    <div class="absolute top-4 left-4 right-4 md:right-auto bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm z-10 flex flex-col gap-1">
+                        <span class="font-bold text-[#006C35]">${t('bim_level')}</span>
+                        <span class="text-[10px] text-slate-400">${t('bim_instructions')}</span>
                     </div>
                 </div>
             `;
@@ -542,16 +678,16 @@
             document.getElementById('viewArea').innerHTML = `
                 <div class="mb-4">
                     <h1 class="text-xl font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
-                        <i data-lucide="map" class="w-5 h-5 text-[#006C35]"></i> NEOM zone GIS Heatmap
+                        <i data-lucide="map" class="w-5 h-5 text-[#006C35]"></i> ${t('gis_title')}
                     </h1>
-                    <p class="text-xs text-slate-500">Resource and construction density distribution heat profile</p>
+                    <p class="text-xs text-slate-500">${t('gis_subtitle')}</p>
                 </div>
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 relative overflow-hidden">
                     <canvas id="canvasGis" width="800" height="400" class="w-full h-96 bg-slate-100 dark:bg-slate-950 rounded-xl"></canvas>
-                    <div class="absolute bottom-6 left-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm flex items-center gap-4 z-10">
-                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#006C35]"></div><span>Low Activity</span></div>
-                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div><span>Medium</span></div>
-                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#EF4444]"></div><span>High Intensity</span></div>
+                    <div class="absolute bottom-6 left-6 right-6 md:right-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm flex flex-col md:flex-row items-start md:items-center gap-4 z-10">
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#006C35]"></div><span>${t('low_activity')}</span></div>
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div><span>${t('medium')}</span></div>
+                        <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-[#EF4444]"></div><span>${t('high_intensity')}</span></div>
                     </div>
                 </div>
             `;
@@ -571,9 +707,9 @@
 
             // Render GIS circles representing heat zones
             const regions = [
-                {x: 240, y: 150, r: 80, c: 'rgba(0, 108, 53, 0.45)', n: 'Zone A (NEOM Grid)'}, 
-                {x: 540, y: 220, r: 60, c: 'rgba(245, 158, 11, 0.45)', n: 'Zone B (Red Sea Transit)'}, 
-                {x: 390, y: 310, r: 70, c: 'rgba(239, 68, 68, 0.45)', n: 'Zone C (Southern Hub)'}
+                {x: 240, y: 150, r: 80, c: 'rgba(0, 108, 53, 0.45)', n: t('zone_a')}, 
+                {x: 540, y: 220, r: 60, c: 'rgba(245, 158, 11, 0.45)', n: t('zone_b')}, 
+                {x: 390, y: 310, r: 70, c: 'rgba(239, 68, 68, 0.45)', n: t('zone_c')}
             ];
             
             regions.forEach(r => {
@@ -603,7 +739,7 @@
             // Render user bubble
             chatHistory.innerHTML += `
                 <div class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs self-end ml-4">
-                    <b>You:</b> ${query}
+                    <b>${window.currentLang === 'ar' ? 'أنت' : 'You'}:</b> ${query}
                 </div>
             `;
             
@@ -612,12 +748,13 @@
 
             // Render thinking loader placeholder
             const thinkingId = "thinking-" + Date.now();
+            const waitingTxt = window.currentLang === 'ar' ? 'جاري تحليل المستندات سياقياً...' : 'AI processing contextual files...';
             chatHistory.innerHTML += `
                 <div id="${thinkingId}" class="p-3 bg-emerald-50/50 dark:bg-brand-900/10 rounded-2xl border border-emerald-100/50 dark:border-brand-900/20 text-xs flex items-center gap-2">
                     <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full"></div>
                     <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full" style="animation-delay: 0.2s"></div>
                     <div class="animate-bounce inline-block w-2 h-2 bg-[#006C35] rounded-full" style="animation-delay: 0.4s"></div>
-                    <span class="text-[10px] text-slate-400 font-bold tracking-wider">AI processing contextual files...</span>
+                    <span class="text-[10px] text-slate-400 font-bold tracking-wider">${waitingTxt}</span>
                 </div>
             `;
             chatHistory.scrollTop = chatHistory.scrollHeight;
@@ -670,16 +807,18 @@ Ensure you respond in the language the query was written in (primarily Arabic or
                 if (thinkingElem) thinkingElem.remove();
 
                 const textOutput = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const senderName = window.currentLang === 'ar' ? 'الوكيل الذكي' : 'AI Agent';
                 if (textOutput) {
                     chatHistory.innerHTML += `
                         <div class="p-3.5 bg-emerald-50 dark:bg-brand-900/20 text-slate-800 dark:text-emerald-100 rounded-2xl border border-emerald-100 dark:border-brand-900/30 text-xs leading-relaxed">
-                            <b>AI Agent:</b> ${textOutput.replace(/\n/g, '<br>')}
+                            <b>${senderName}:</b> ${textOutput.replace(/\n/g, '<br>')}
                         </div>
                     `;
                 } else {
+                    const emptyErr = window.currentLang === 'ar' ? 'تلقيت رداً فارغاً من الخادم. يرجى التحقق من صياغة الاستعلام.' : 'Received empty content from Gemini Flash API. Please check query structure or key.';
                     chatHistory.innerHTML += `
                         <div class="p-3.5 bg-yellow-50 dark:bg-yellow-950/20 text-yellow-700 dark:text-yellow-300 rounded-2xl border border-yellow-100 dark:border-yellow-900/30 text-xs">
-                            <b>AI Agent:</b> Received empty content from Gemini Flash API. Please check query structure or key.
+                            <b>${senderName}:</b> ${emptyErr}
                         </div>
                     `;
                 }
@@ -687,9 +826,10 @@ Ensure you respond in the language the query was written in (primarily Arabic or
                 const thinkingElem = document.getElementById(thinkingId);
                 if (thinkingElem) thinkingElem.remove();
 
+                const connErr = window.currentLang === 'ar' ? 'فشل الاتصال بالذكاء الاصطناعي. تحقق من الاتصال بالشبكة أو مفتاح التحقق.' : 'Could not query Gemini API. Verify internet connection or API Key.';
                 chatHistory.innerHTML += `
                     <div class="p-3.5 bg-red-50 dark:bg-red-950/20 text-red-500 border border-red-200 dark:border-red-900/30 rounded-2xl text-xs">
-                        <b>AI Agent Error:</b> Could not query Gemini API. Verify internet connection or API Key.
+                        <b>AI Agent Error:</b> ${connErr}
                     </div>
                 `;
             }
